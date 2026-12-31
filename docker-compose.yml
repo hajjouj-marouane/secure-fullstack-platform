@@ -1,0 +1,91 @@
+name: securetask
+
+services:
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DB_PATH: /app/data/securetask.db
+      JWT_SECRET: ${JWT_SECRET:?Definir JWT_SECRET dans le fichier .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      COOKIE_NAME: ${COOKIE_NAME:-securetask_session}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-60000}
+      RATE_LIMIT_GLOBAL_MAX: ${RATE_LIMIT_GLOBAL_MAX:-300}
+      AUTH_RATE_LIMIT_WINDOW_MS: ${AUTH_RATE_LIMIT_WINDOW_MS:-900000}
+      AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-10}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@securetask.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345!}
+      DEMO_EMAIL: ${DEMO_EMAIL:-demo@securetask.local}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo@12345!}
+    volumes:
+      - securetask_data:/app/data
+    networks:
+      - frontend_net
+      - backend_net
+    # Aucun port publié sur l'hôte : le backend n'est joignable que via nginx.
+    expose:
+      - "4000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    # Démarrage direct de nginx : évite les scripts d'entrypoint sur système read-only.
+    entrypoint: ["/usr/sbin/nginx", "-g", "daemon off;"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks:
+      - frontend_net
+      - backend_net
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  securetask_data:
+    driver: local
+
+networks:
+  frontend_net:
+    driver: bridge
+  backend_net:
+    driver: bridge
+    internal: true

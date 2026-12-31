@@ -1,0 +1,31 @@
+# Dépendances
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Builds
+dist/
+frontend/dist/
+build/
+coverage/
+
+# Données locales et secrets
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+.env
+.env.*
+!.env.example
+
+# Journaux
+*.log
+npm-debug.log*
+logs/
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,28 @@
+{
+  "name": "securetask-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST sécurisée SecureTask — authentification JWT, RBAC, gestion des tâches et journal d'audit.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}
