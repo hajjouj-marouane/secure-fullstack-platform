@@ -271,7 +271,7 @@ helmet, express-rate-limit, cookie-parser
 
 **Marouane Hajjouj** — Étudiant en génie informatique, option cybersécurité
 (Universiapolis Agadir).  
-Portfolio : [marouane-hajjouj.vercel.app](https://marouane-hajjouj.vercel.app) ·
+Portfolio : [marouane-hajjouj-portfolio.vercel.app](https://marouane-hajjouj-portfolio.vercel.app) ·
 GitHub : [@hajjouj-marouane](https://github.com/hajjouj-marouane)
 
 ## 📄 Licence
